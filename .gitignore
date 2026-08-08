@@ -1,0 +1,10 @@
+.env
+.env.local
+.next/
+node_modules/
+*.log
+*.tsbuildinfo
+playwright-report/
+test-results/
+backups/
+.DS_Store

@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Hotel {
+  id         Int         @id @default(autoincrement()) @map("hotel_id")
+  name       String
+  type       String // "resort" | "city"
+  roomTypes  RoomType[]
+  bookings   Booking[]
+  interactions Interaction[]
+
+  @@map("hotels")
+}
+
+model RoomType {
+  id       Int       @id @default(autoincrement()) @map("room_type_id")
+  hotelId  Int       @map("hotel_id")
+  code     String // e.g. "A", "D", "E" (matches source reserved_room_type)
+  inventory Int @default(0)
+  hotel    Hotel     @relation(fields: [hotelId], references: [id])
+  bookings Booking[]
+
+  @@unique([hotelId, code])
+  @@map("room_types")
+}
+
+model Guest {
+  id                          Int      @id @default(autoincrement()) @map("guest_id")
+  firstName                   String   @map("first_name")
+  lastName                    String   @map("last_name")
+  email                       String
+  phone                       String
+  country                     String
+  isRepeatedGuest              Boolean  @default(false) @map("is_repeated_guest")
+  previousCancellations        Int      @default(0) @map("previous_cancellations")
+  previousBookingsNotCanceled  Int      @default(0) @map("previous_bookings_not_canceled")
+  bookings                    Booking[]
+  interactions                Interaction[]
+
+  @@map("guests")
+}
+
+model Booking {
+  id                   Int       @id @default(autoincrement()) @map("booking_id")
+  guestId              Int       @map("guest_id")
+  hotelId              Int       @map("hotel_id")
+  roomTypeId           Int       @map("room_type_id")
+  arrivalDate          DateTime  @map("arrival_date")
+  nightsWeekend        Int       @map("nights_weekend")
+  nightsWeek           Int       @map("nights_week")
+  leadTime             Int       @map("lead_time")
+  adults               Int
+  children             Int
+  babies               Int
+  adr                  Float
+  isCanceled           Boolean   @map("is_canceled")
+  marketSegment        String    @map("market_segment")
+  distributionChannel  String    @map("distribution_channel")
+  depositType          String    @map("deposit_type")
+  customerType         String    @map("customer_type")
+  specialRequests      Int       @map("special_requests")
+  reservationStatus    String    @map("reservation_status")
+
+  guest        Guest         @relation(fields: [guestId], references: [id])
+  hotel        Hotel         @relation(fields: [hotelId], references: [id])
+  roomType     RoomType      @relation(fields: [roomTypeId], references: [id])
+  payment      Payment?
+  interactions Interaction[]
+
+  @@index([guestId])
+  @@index([hotelId])
+  @@index([arrivalDate])
+  @@map("bookings")
+}
+
+model Payment {
+  id                     Int      @id @default(autoincrement()) @map("payment_id")
+  bookingId              Int      @unique @map("booking_id")
+  amount                 Float
+  paymentMethod          String   @map("payment_method")
+  paymentStatus          String   @map("payment_status")
+  depositType            String   @map("deposit_type")
+  reservationStatusDate  DateTime @map("reservation_status_date")
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+
+  @@map("payments")
+}
+
+model Staff {
+  id           Int      @id @default(autoincrement()) @map("staff_id")
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         String   @default("front_desk") // "front_desk" | "manager" | "admin"
+  createdAt    DateTime @default(now()) @map("created_at")
+  isActive     Boolean  @default(true) @map("is_active")
+  failedLoginAttempts Int @default(0) @map("failed_login_attempts")
+  lockedUntil  DateTime? @map("locked_until")
+  passwordChangedAt DateTime @default(now()) @map("password_changed_at")
+  updatedAt    DateTime @default(now()) @map("updated_at")
+  auditLogs    AuditLog[]
+  assignedInteractions Interaction[] @relation("AssignedStaff")
+
+  @@map("staff")
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement()) @map("audit_log_id")
+  staffId    Int?     @map("staff_id")
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  details    Json?
+  ipAddress  String?  @map("ip_address")
+  createdAt  DateTime @default(now()) @map("created_at")
+  staff      Staff?   @relation(fields: [staffId], references: [id], onDelete: SetNull)
+
+  @@index([staffId])
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+model Interaction {
+  id          Int       @id @default(autoincrement()) @map("interaction_id")
+  bookingId   Int       @map("booking_id")
+  guestId     Int       @map("guest_id")
+  hotelId     Int       @map("hotel_id")
+  category    String
+  channel     String
+  reportedAt  DateTime  @map("reported_at")
+  status      String
+  resolvedAt  DateTime? @map("resolved_at")
+  description String?
+  priority    String    @default("Normal")
+  assignedToStaffId Int? @map("assigned_to_staff_id")
+  dueAt       DateTime? @map("due_at")
+  resolutionNotes String? @map("resolution_notes")
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+  guest   Guest   @relation(fields: [guestId], references: [id])
+  hotel   Hotel   @relation(fields: [hotelId], references: [id])
+  assignedTo Staff? @relation("AssignedStaff", fields: [assignedToStaffId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([dueAt])
+  @@index([assignedToStaffId])
+  @@map("interactions")
+}

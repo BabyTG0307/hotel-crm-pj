@@ -1,0 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --ink: #1c2321;
+  --ink-soft: #3a423f;
+  --paper: #f6f4ee;
+  --paper-raised: #ffffff;
+  --teal: #2a5d63;
+  --teal-soft: #e4eeee;
+  --brass: #b8935a;
+  --brass-soft: #f3e9d8;
+  --rust: #b0503f;
+  --rust-soft: #f6e6e2;
+  --sage: #6f8f6a;
+  --sage-soft: #e6ede4;
+  --line: #ddd8ca;
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-rule {
+  border: none;
+  border-top: 1px solid var(--line);
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar { width: 220px; flex-shrink: 0; background: var(--ink); color: var(--paper); padding: 28px 20px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+.brand { font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+.brand-subtitle { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); margin: 4px 0 36px; }
+.sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-link { display: flex; gap: 10px; align-items: baseline; padding: 9px 10px; border-radius: 4px; text-decoration: none; color: var(--paper); font-size: 14px; }
+.nav-link:hover, .nav-link.active { background: rgba(255,255,255,.1); }
+.nav-number { font-size: 11px; color: var(--brass); }
+.sidebar-footer { margin-top: auto; }
+.staff-summary { font-size: 12px; margin-bottom: 12px; }
+.staff-summary span { color: var(--brass); font-size: 10px; text-transform: uppercase; }
+.main-content { flex: 1; padding: 36px 44px; max-width: 1200px; min-width: 0; }
+.table-wrap { overflow-x: auto; }
+.page-message { padding: 48px 0; color: var(--ink-soft); }
+.error-message { color: var(--rust); padding: 16px; background: var(--rust-soft); border-radius: 5px; }
+.success-message { color: var(--sage); padding: 14px; background: var(--sage-soft); border-radius: 5px; margin-bottom: 14px; }
+.pagination { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 12px; color: var(--ink-soft); }
+.pagination button { border: 1px solid var(--line); background: white; border-radius: 4px; padding: 7px 12px; cursor: pointer; }
+.pagination button:disabled { opacity: .4; cursor: default; }
+.primary-button { border: 0; background: var(--teal); color: white; border-radius: 5px; padding: 9px 14px; cursor: pointer; white-space: nowrap; }
+.primary-button:disabled { opacity: .55; cursor: default; }
+.secondary-button { border: 1px solid var(--line); background: white; color: var(--ink); border-radius: 5px; padding: 8px 12px; cursor: pointer; }
+.danger-button { border: 1px solid var(--rust); background: var(--rust-soft); color: var(--rust); border-radius: 5px; padding: 8px 12px; cursor: pointer; }
+.editor-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px; margin-bottom: 18px; }
+.editor-card h2 { font-size: 16px; margin: 0 0 14px; }
+.form-grid { display: grid; grid-template-columns: repeat(3, minmax(150px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.form-grid label { display: grid; gap: 5px; font-size: 12px; color: var(--ink-soft); }
+.form-grid input, .form-grid select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; background: white; color: var(--ink); }
+
+@media (max-width: 760px) {
+  .app-shell { display: block; }
+  .sidebar { width: 100%; height: auto; position: static; padding: 16px; }
+  .brand-subtitle { margin-bottom: 12px; }
+  .sidebar-nav { flex-direction: row; overflow-x: auto; }
+  .sidebar-footer { display: none; }
+  .main-content { padding: 24px 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
