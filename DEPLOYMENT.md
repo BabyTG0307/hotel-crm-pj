@@ -44,47 +44,6 @@ there, enable HSTS only after HTTPS and every intended subdomain are confirmed,
 limit request sizes, add IP-based rate limiting for login traffic, and preserve
 the forwarding headers required by `NEXTAUTH_URL`.
 
-## Cloudflare Workers (OpenNext)
-
-The repository contains `wrangler.jsonc`, `open-next.config.ts`, an Edge
-compatibility `middleware.ts`, and a PostgreSQL driver adapter for Workers.
-Use these Cloudflare Builds settings:
-
-```text
-Build command:  npm run cf:build
-Deploy command: npx wrangler deploy
-Root directory: /
-```
-
-Do not use `npm run build` as the Cloudflare build command: that only creates
-the regular `.next` output. `npm run cf:build` creates the deployable
-`.open-next/worker.js` bundle used by Wrangler.
-
-Configure these as encrypted Worker secrets/variables:
-
-```text
-DATABASE_URL
-NEXTAUTH_SECRET
-NEXTAUTH_URL=https://<worker-or-custom-domain>
-```
-
-The local `localhost:5432/hotel-pj` URL cannot be reached from Cloudflare.
-Use a TLS-enabled PostgreSQL database reachable from Workers, or configure
-Cloudflare Hyperdrive and provide its PostgreSQL connection URL. Never commit
-these values. The application uses Prisma's `pg` driver adapter and Wrangler's
-`nodejs_compat` flag for Worker database access.
-
-Before pushing a deployment change, verify the Cloudflare artifact locally:
-
-```bash
-npm run cf:build
-npx wrangler deploy --dry-run
-```
-
-R2 incremental caching is not configured because the current application does
-not use ISR. Add it later if cached/revalidated server-rendered pages are
-introduced.
-
 ## Database
 
 The existing database was upgraded with the ordered scripts under `prisma/manual-migrations/`. Take a backup before applying any new script. The current scripts are one-time migrations and must not be rerun against an already-upgraded database.

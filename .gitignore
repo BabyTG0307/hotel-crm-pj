@@ -8,9 +8,3 @@ playwright-report/
 test-results/
 backups/
 .DS_Store
-
-# OpenNext / Wrangler
-.open-next/
-.wrangler/
-.dev.vars*
-!.dev.vars.example

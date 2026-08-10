@@ -1,11 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
-  // Next's Node build traces pg-cloudflare's empty fallback. OpenNext later
-  // bundles with the workerd condition, so include the actual socket adapter.
-  outputFileTracingIncludes: {
-    "/*": ["node_modules/pg-cloudflare/dist/**/*"],
-  },
   async headers() {
     return [
       {
@@ -25,5 +20,3 @@ const nextConfig = {
 };
 
 export default nextConfig;
-
-import("@opennextjs/cloudflare").then((module) => module.initOpenNextCloudflareForDev());
